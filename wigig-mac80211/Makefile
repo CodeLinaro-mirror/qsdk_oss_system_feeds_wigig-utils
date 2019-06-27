@@ -4,12 +4,7 @@ include $(INCLUDE_DIR)/kernel.mk
 PKG_NAME:=wigig-mac80211
 PKG_RELEASE:=1
 
-include $(INCLUDE_DIR)/package-version-override.mk
 include $(INCLUDE_DIR)/package.mk
-
-define Package/wigig-mac80211/config
-  $(call Package/wigig-mac80211/override_version,wigig-mac80211)
-endef
 
 define Package/wigig-mac80211
   SECTION:=QCA
