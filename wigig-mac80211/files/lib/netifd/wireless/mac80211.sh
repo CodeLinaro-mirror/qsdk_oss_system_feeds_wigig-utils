@@ -562,7 +562,7 @@ mac80211_iw_interface_add() {
 		ip link show dev "$ifname" >/dev/null 2>/dev/null && rc=0
 	}
 
-	[ "$rc" = 234 ] && [ "$hwmode" = "11ad" ] && {
+	[[ "$rc" = 234 -o "$rc" = 240 ]] && [ "$hwmode" = "11ad" ] && {
 		# In case of 11ad, interface cannot be removed, so at list one interface will always exist,
 		# in such case do not fail.
 		return 0;
