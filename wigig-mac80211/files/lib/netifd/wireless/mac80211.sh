@@ -93,6 +93,7 @@ drv_mac80211_init_device_config() {
 	       max_amsdu \
                dsss_cck_40
 	config_add_int edmg_channel
+	config_add_boolean enable_edmg
 
 }
 
@@ -141,6 +142,7 @@ mac80211_hostapd_setup_base() {
 	[ "$auto_channel" -gt 0 ] && json_get_values channel_list channels
 
 	json_get_vars edmg_channel
+	json_get_vars enable_edmg
 	json_get_vars noscan
 	json_get_values ht_capab_list ht_capab
 
@@ -175,13 +177,17 @@ mac80211_hostapd_setup_base() {
 		*) ieee80211n= ;;
 	esac
 
-	# If EDMG channel is specified for ad mode, make sure ieee80211n
-	# is not set
-	[ -n "$edmg_channel" ] && [ "$hwmode" == "ad" ] && {
-		if [ "$(($edmg_channel))" -gt 8 ] && [ "$((edmg_channel))" -lt 12 ]; then
+	# When EDMG is enabled for AD, make sure ieee80211n is not set
+	[ "$hwmode" = "ad" ] && [ "$enable_edmg" -eq 1 ] && {
+		if [ "$auto_channel" -gt 0 ]; then
 			ieee80211n=""
-			append base_cfg "enable_edmg=1" "$N"
-			append base_cfg "edmg_channel=$edmg_channel" "$N"
+			append base_cfg "enable_edmg=$enable_edmg" "$N"
+		elif [ -n "$edmg_channel" ]; then
+			if [ "$(($edmg_channel))" -gt 8 ] && [ "$((edmg_channel))" -lt 12 ]; then
+				ieee80211n=""
+				append base_cfg "enable_edmg=$enable_edmg" "$N"
+				append base_cfg "edmg_channel=$edmg_channel" "$N"
+			fi
 		fi
 	}
 
